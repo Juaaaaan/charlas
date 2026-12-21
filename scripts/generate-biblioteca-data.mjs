@@ -117,6 +117,15 @@ async function main() {
   for (const filePath of files) {
     const raw = await fetchRaw(filePath);
     const { data: frontmatter, content: body } = matter(raw);
+
+    // Etiqueta `no-web` del vault: la nota no se muestra en la Biblioteca. Se descarta antes
+    // de construir rawNodes, así que tampoco entra en slugsInScope: los [[enlaces]] hacia
+    // ella quedan como texto plano y no genera aristas en el grafo.
+    const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
+    if (tags.includes("no-web")) {
+      skipped += 1;
+      continue;
+    }
     const slug = slugFromPath(filePath);
     const tipoCarpeta = filePath.startsWith("Charlas/") ? "charla" : "concepto";
 
